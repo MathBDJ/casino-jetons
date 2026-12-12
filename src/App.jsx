@@ -22,6 +22,7 @@ import AlerteBanniere from './components/AlerteBanniere'
 import AlerteBouton from './components/AlerteBouton'
 import Signature from './components/Signature'
 import Import from './pages/Import'
+import InterfaceSpeciale from './components/InterfaceSpeciale'
 
 const STAFF = ['respo', 'president']
 
@@ -65,6 +66,7 @@ function Globaux() {
     <>
       {staff && <AlerteBanniere />}
       <AlerteBouton />
+      <InterfaceSpeciale />
     </>
   )
 }

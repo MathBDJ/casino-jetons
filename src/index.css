@@ -372,3 +372,77 @@ html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
      .marque-grande img { height: 96px; }
    }
    @media print { html::before { display: none; } }
+   /* ===== Interface personnalisée ===== */
+html[data-theme='special'] {
+  color-scheme: light;
+  --nuit: #fdeef3; --nuit2: #fff3f7; --carte: rgba(255, 255, 255, 0.8); --champ: #ffffff;
+  --bord: rgba(190, 80, 120, 0.28); --creme: #4a1a2e; --creme-doux: #8a5570;
+  --rouge: #d6457a; --rouge-vif: #e0557c; --vert: #1c7a4a; --alerte: #b3261e;
+}
+html[data-theme='special'] body {
+  background: linear-gradient(90deg, #f4b6ca 0, #f8cddb calc(50% - 640px), #fdeef3 calc(50% - 560px),
+    #fdeef3 calc(50% + 560px), #f8cddb calc(50% + 640px), #f4b6ca 100%);
+  background-attachment: fixed;
+}
+html[data-theme='special'] body::before,
+html[data-theme='special'] body::after,
+html[data-theme='special']::before { display: none; }
+html[data-theme='special'] .app,
+html[data-theme='special'] .login { position: relative; z-index: 1; }
+
+/* Boutons blancs */
+html[data-theme='special'] button:not(.secondaire):not(.danger):not(.sos):not(.special-btn),
+html[data-theme='special'] .appel {
+  background: #fff; color: #a3265a; border: 1px solid rgba(190, 80, 120, 0.35);
+  box-shadow: 0 1px 3px rgba(150, 40, 80, 0.15);
+}
+html[data-theme='special'] button:not(.secondaire):not(.danger):not(.sos):not(.special-btn):hover:not(:disabled) { background: #fff6f9; }
+html[data-theme='special'] .secondaire { background: rgba(255, 255, 255, 0.45); }
+
+html[data-theme='special'] .topbar { background: rgba(255, 244, 248, 0.94); border-bottom: 1px solid var(--bord); box-shadow: 0 2px 0 var(--rouge); }
+html[data-theme='special'] .nav { background: rgba(255, 255, 255, 0.55); }
+html[data-theme='special'] .nav a:hover { background: rgba(214, 69, 122, 0.1); }
+html[data-theme='special'] .nav a.active { background: var(--rouge); color: #fff; }
+html[data-theme='special'] input::placeholder,
+html[data-theme='special'] textarea::placeholder { color: rgba(74, 26, 46, 0.45); }
+html[data-theme='special'] .tableau tbody tr:hover { background: rgba(214, 69, 122, 0.06); }
+html[data-theme='special'] .badge { background: rgba(214, 69, 122, 0.1); }
+html[data-theme='special'] .gros,
+html[data-theme='special'] .moyen { color: #b01e55; }
+html[data-theme='special'] .alerte { background: rgba(214, 69, 122, 0.1); }
+html[data-theme='special'] .modal-fond { background: rgba(74, 26, 46, 0.45); }
+html[data-theme='special'] .modal { background: #fff7fa; }
+
+/* La sécurité garde son rouge d'urgence */
+html[data-theme='special'] .sos,
+html[data-theme='special'] .danger,
+html[data-theme='special'] .appel.urgence-112 { background: linear-gradient(180deg, #e23a47, #a81c28); color: #fff; border: 0; }
+html[data-theme='special'] .sos { border: 2px solid #fff; }
+html[data-theme='special'] .bandeau-alerte { background: #c8202f; }
+
+/* Roses 3D (côtés de l'écran) */
+.special-roses { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* Boutons fixes : bascule à gauche, formulaire à droite (même hauteur dans les deux interfaces) */
+.special-btn {
+  position: fixed; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 40;
+  padding: 10px 16px; border-radius: 999px; font-weight: 700;
+  background: linear-gradient(180deg, #ffffff, #ffd9e6); color: #a3265a;
+  border: 1px solid rgba(214, 69, 122, 0.5); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.special-gauche { left: 16px; }
+.special-droite { right: 16px; }
+
+/* Formulaire */
+.special-form { max-width: 560px; gap: 16px; }
+.special-form .script { font-size: 2.2rem; text-align: center; color: var(--creme); }
+.poeme { white-space: pre-wrap; line-height: 1.7; font-family: var(--serif); font-size: 1.05rem; margin: 0; }
+.sf-question { display: flex; flex-direction: column; gap: 8px; }
+.sf-titre { font-weight: 700; }
+.sf-options { display: flex; flex-direction: column; gap: 6px; }
+.sf-option { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--bord); border-radius: 10px; background: var(--champ); cursor: pointer; }
+.sf-option input { width: 20px; height: 20px; min-height: 0; flex-shrink: 0; padding: 0; }
+.sf-curseur { display: flex; flex-direction: column; gap: 4px; }
+.sf-curseur input[type='range'] { padding: 0; min-height: 0; accent-color: #d6457a; }
+.sf-echelle { display: flex; justify-content: space-between; font-size: 0.85rem; opacity: 0.8; }
+.sf-note { font-size: 0.8rem; opacity: 0.7; margin: 0; }
