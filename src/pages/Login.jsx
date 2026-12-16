@@ -23,8 +23,8 @@ export default function Login() {
       <form onSubmit={connecter} className="card">
         <div className="marque-grande">
           <img src="/logo.png" alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
-          <span className="script">La Nuit de l'Institut</span>
-          <h1>Le Grand Casino</h1>
+          <span className="script">La Nuit de l'InstitutLe Grand Casino</span>
+          <h1>La Nuit de l'Institut</h1>
         </div>
         <p className="discret centre">Espace organisation</p>
         <input
