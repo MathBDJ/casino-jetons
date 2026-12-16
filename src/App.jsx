@@ -60,12 +60,12 @@ function PageLogin() {
 
 // Éléments présents sur toutes les pages
 function Globaux() {
-  const { profile } = useAuth()
+  const { session, profile, loading } = useAuth()
   const staff = !!profile && profile.actif && STAFF.includes(profile.role)
   return (
     <>
       {staff && <AlerteBanniere />}
-      <AlerteBouton />
+      {!loading && !session && <AlerteBouton />}
       <InterfaceSpeciale />
     </>
   )
