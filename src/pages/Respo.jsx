@@ -361,6 +361,7 @@ export default function Respo() {
             <tr>
               <th>N°</th>
               <th>Nom</th>
+              <th>Formule</th>
               <th>Solde</th>
               <th>Statut</th>
               <th>Table</th>
@@ -372,6 +373,7 @@ export default function Respo() {
               <tr key={j.id} className={j.actif ? '' : 'inactive'}>
                 <td>{j.numero}</td>
                 <td>{j.prenom} {j.nom}</td>
+                <td>{j.formule || '—'}</td>
                 <td><strong>{j.solde}</strong></td>
                 <td>{!j.actif ? 'Retiré' : tableDe[j.id] ? 'À une table' : 'Disponible'}</td>
                 <td>{tableDe[j.id] || '—'}</td>
@@ -395,7 +397,7 @@ export default function Respo() {
               </tr>
             ))}
             {liste.length === 0 && (
-              <tr><td colSpan="6">Aucun joueur.</td></tr>
+              <tr><td colSpan="7">Aucun joueur.</td></tr>
             )}
           </tbody>
         </table>

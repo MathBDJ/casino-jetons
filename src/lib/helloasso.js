@@ -71,6 +71,14 @@ export function resume(lignes) {
   return { statuts: compter('statut'), tarifs: compter('tarif') }
 }
 
+// Formule du joueur, déduite du tarif d'entrée (le texte peut commencer par un emoji)
+export function formuleDe(tarif) {
+  const n = norm(tarif)
+  if (n.includes('boisson')) return 'Entrée + boisson'
+  if (n.includes('simple')) return 'Entrée simple'
+  return propre(tarif).replace(/^[^\p{L}\p{N}]+/u, '')
+}
+
 export const statutParDefaut = (statut) => norm(statut) === 'valide'
 export const typeParDefaut = (tarif) => (norm(tarif).includes('jeton') ? 'jetons' : 'entree')
 
@@ -89,12 +97,17 @@ export function construirePlan(lignes, { statutsOk, types, jetonsParLigne, etat 
   }
 
   const aTraiter = []
+  const majFormules = [] // joueurs déjà importés dont on met la formule à jour
   const vus = new Set()
   retenues.forEach((l) => {
     if (!l.billet) return void stats.sansBillet++
-    if (etat.billets.has(l.billet) || vus.has(l.billet)) return void stats.dejaImportees++
-    vus.add(l.billet)
     const type = types[l.tarif] || typeParDefaut(l.tarif)
+    if (etat.billets.has(l.billet) || vus.has(l.billet)) {
+      stats.dejaImportees++
+      if (type === 'entree' && etat.billets.has(l.billet)) majFormules.push({ billet: l.billet, formule: formuleDe(l.tarif) })
+      return
+    }
+    vus.add(l.billet)
     if (type === 'ignorer') return void stats.ignoreesTarif++
     aTraiter.push({ ...l, type })
   })
@@ -118,6 +131,7 @@ export function construirePlan(lignes, { statutsOk, types, jetonsParLigne, etat 
         email: l.email,
         commande: l.commande,
         billet_entree: l.billet,
+        formule: formuleDe(l.tarif),
         lignes_jetons: [],
       })
     })
@@ -155,6 +169,7 @@ export function construirePlan(lignes, { statutsOk, types, jetonsParLigne, etat 
   return {
     personnes: liste,
     recharges: rech,
+    majFormules,
     orphelins,
     ambigus,
     stats,
@@ -176,7 +191,7 @@ export function marquerDoublons(personnes, joueurs) {
   }))
 }
 
-export function construireDonnees(personnes, recharges) {
+export function construireDonnees(personnes, recharges, majFormules = []) {
   return {
     personnes: personnes.map((p) => ({
       nom: p.nom,
@@ -185,8 +200,10 @@ export function construireDonnees(personnes, recharges) {
       commande: p.commande,
       cle: p.cle,
       billet_entree: p.billet_entree,
+      formule: p.formule,
       lignes_jetons: p.lignes_jetons,
     })),
     recharges: recharges.map((r) => ({ player_id: r.player_id, lignes: r.lignes })),
+    formules: majFormules,
   }
 }

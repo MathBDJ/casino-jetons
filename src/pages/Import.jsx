@@ -123,7 +123,7 @@ export default function Import() {
   const choisies = personnes.filter((p) => !p.existant || forcer.includes(p.billet_entree))
   const jetonsRecharges = plan ? plan.recharges.reduce((s, x) => s + x.jetons, 0) : 0
   const totalJetons = choisies.reduce((s, p) => s + p.jetons, 0) + jetonsRecharges
-  const rien = !plan || (choisies.length === 0 && plan.recharges.length === 0)
+  const rien = !plan || (choisies.length === 0 && plan.recharges.length === 0 && plan.majFormules.length === 0)
   const bloque = rien || plan.jetonsInvalides.length > 0
 
   const nomJoueur = (id) => {
@@ -142,7 +142,7 @@ export default function Import() {
     setEnvoi(true)
     setErreur('')
     const { data, error } = await supabase.rpc('import_helloasso', {
-      p_data: construireDonnees(choisies, plan.recharges),
+      p_data: construireDonnees(choisies, plan.recharges, plan.majFormules),
     })
     setEnvoi(false)
     if (error) return setErreur(error.message)
@@ -177,7 +177,7 @@ export default function Import() {
         {resultat && (
           <p className="ok">
             Import terminé : {resultat.joueurs_crees} joueur(s) créé(s), {resultat.recharges} joueur(s)
-            existant(s) rechargé(s), {resultat.jetons_credites} jeton(s) crédité(s).
+            existant(s) rechargé(s), {resultat.jetons_credites} jeton(s) crédité(s), {resultat.formules_maj || 0} formule(s) mise(s) à jour.
           </p>
         )}
       </div>
@@ -266,7 +266,8 @@ export default function Import() {
             <p className="discret">
               {choisies.length} joueur(s) à créer · {plan.recharges.length} joueur(s) existant(s) à recharger ·{' '}
               {totalJetons} jeton(s) à créditer · {plan.stats.dejaImportees} ligne(s) déjà importée(s) ·{' '}
-              {plan.stats.ignoreesStatut + plan.stats.ignoreesTarif} ligne(s) ignorée(s)
+              {plan.stats.ignoreesStatut + plan.stats.ignoreesTarif} ligne(s) ignorée(s) ·{' '}
+              {plan.majFormules.length} formule(s) à mettre à jour
             </p>
 
             {plan.stats.sansBillet > 0 && (
@@ -293,6 +294,7 @@ export default function Import() {
                       <th>Nom</th>
                       <th>Prénom</th>
                       <th>Email</th>
+                      <th>Formule</th>
                       <th>Jetons</th>
                       <th>Statut</th>
                     </tr>
@@ -303,6 +305,7 @@ export default function Import() {
                         <td>{p.nom}</td>
                         <td>{p.prenom}</td>
                         <td>{p.email}</td>
+                        <td>{p.formule}</td>
                         <td><strong>{p.jetons}</strong></td>
                         <td>
                           {p.existant ? (
