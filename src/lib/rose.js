@@ -53,11 +53,11 @@ function textureNervures(rng) {
 
 // Un pétale = un morceau de surface enroulé autour de l'axe de la fleur, avec un bord retourné
 function creerPetale(t, i, rng, matiere) {
-  const nu = 24
-  const nv = 18
+  const nu = 18
+  const nv = 14
   const j1 = () => rng() - 0.5
   const theta = i * ANGLE_OR + 0.18 * j1()
-  const rBase = lerp(0.022, 0.2, t)
+  const rBase = lerp(0.022, 0.11, t)
   const rMax = lerp(0.17, 0.6, Math.pow(t, 1.05)) * (1 + 0.07 * j1())
   const yBase = lerp(0.04, -0.03, t)
   const yHaut = lerp(0.9, 0.8, t) * (1 + 0.06 * j1())
@@ -264,7 +264,7 @@ export function creerRose(graine = 1) {
   rose.add(coeur)
 
   // Pétales en spirale
-  const n = 46
+  const n = 72
   for (let i = 0; i < n; i++) rose.add(creerPetale(i / (n - 1), i, rng, velours))
 
   // Sépales sous la fleur
@@ -284,8 +284,8 @@ export function creerRose(graine = 1) {
   const vertMat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.78, metalness: 0 })
   const recept = new Mesh(new SphereGeometry(0.27, 24, 16), vertMat)
   recept.geometry.setAttribute('color', new Float32BufferAttribute(new Array(recept.geometry.attributes.position.count * 3).fill(0).map((_, q) => [0.1, 0.32, 0.13][q % 3]), 3))
-  recept.scale.set(1.2, 1.05, 1.2)
-  recept.position.y = 0.0
+  recept.scale.set(0.62, 0.9, 0.62)
+  recept.position.y = -0.02
   rose.add(recept)
 
   // Tige courbe, plus fine en haut
