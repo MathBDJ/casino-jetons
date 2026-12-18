@@ -22,9 +22,10 @@ function aleatoire(graine) {
   }
 }
 
-const ROUGE_SOMBRE = new Color('#2b0008')
-const ROUGE = new Color('#8e0016')
-const ROUGE_VIF = new Color('#c4112b')
+const ROUGE_SOMBRE = new Color('#16000a')
+const ROUGE = new Color('#6e0014')
+const ROUGE_VIF = new Color('#a80c26')
+const ROUGE_BORD = new Color('#c8213b')
 const VERT_SOMBRE = new Color('#1d5a2c')
 const VERT_CLAIR = new Color('#4c9a45')
 
@@ -57,14 +58,15 @@ function creerPetale(t, i, rng, matiere) {
   const j1 = () => rng() - 0.5
   const theta = i * ANGLE_OR + 0.18 * j1()
   const rBase = lerp(0.022, 0.2, t)
-  const rMax = lerp(0.17, 0.74, Math.pow(t, 0.9)) * (1 + 0.07 * j1())
+  const rMax = lerp(0.17, 0.6, Math.pow(t, 1.05)) * (1 + 0.07 * j1())
   const yBase = lerp(0.04, -0.03, t)
-  const yHaut = lerp(0.9, 0.7, t) * (1 + 0.06 * j1())
+  const yHaut = lerp(0.9, 0.8, t) * (1 + 0.06 * j1())
   const demi = lerp(1.18, 0.72, t) * (1 + 0.09 * j1())
   const ferme = 1 - lisse(0.1, 0.5, t)
   const roulis = lisse(0.22, 0.85, t) * (0.2 + 0.08 * rng())
   const ondes = 0.02 + 0.03 * t
   const phase = rng() * 6.28
+  const teinte = 0.9 + 0.2 * rng()
 
   const pos = []
   const col = []
@@ -85,19 +87,24 @@ function creerPetale(t, i, rng, matiere) {
       let y = lerp(yBase, yHaut, Math.sin(v * Math.PI * 0.5))
       y -= 0.17 * u * u * v * v
       y -= 0.1 * t * t * Math.pow(v, 3.5)
-      r += roulis * rouleau * rouleau * 0.8 * (1 - 0.35 * u * u)
+      r += roulis * rouleau * rouleau * 0.7 * (1 - 0.35 * u * u)
       y -= roulis * rouleau * rouleau * 0.25
       r += ondes * Math.sin(u * Math.PI * 2.2 + phase) * Math.pow(v, 3)
       y += ondes * 0.5 * Math.sin(u * Math.PI * 3.1 + phase * 1.3) * rouleau
       pos.push(r * Math.cos(a), y, r * Math.sin(a))
       uv.push((u + 1) / 2, v)
 
-      let k2 = lerp(0.12, 1, Math.pow(v, 0.8)) * lerp(0.5, 1, t)
-      k2 += 0.16 * rouleau
-      k2 *= 0.96 + 0.05 * Math.sin(u * 7 + v * 5 + phase)
+      // occlusion ambiante peinte : la base et le coeur sont dans l'ombre, le bord accroche la lumière
+      let k2 = lerp(0.04, 0.95, Math.pow(v, 1.25)) * lerp(0.32, 1, Math.pow(t, 0.7))
+      k2 *= teinte
+      k2 *= 0.95 + 0.07 * Math.sin(u * 7 + v * 5 + phase)
       k2 = borne(k2)
       if (k2 < 0.5) c.copy(ROUGE_SOMBRE).lerp(ROUGE, k2 * 2)
       else c.copy(ROUGE).lerp(ROUGE_VIF, (k2 - 0.5) * 2)
+      // bord du pétale : plus fin donc plus clair et plus translucide
+      c.lerp(ROUGE_BORD, 0.55 * lisse(0.84, 1, v) * (0.5 + 0.5 * t))
+      // veines sombres rayonnantes
+      c.multiplyScalar(1 - 0.09 * Math.pow(Math.abs(Math.sin(u * 9 + phase)), 6) * (1 - v * 0.4))
       col.push(c.r, c.g, c.b)
     }
   }
@@ -121,8 +128,8 @@ function creerPetale(t, i, rng, matiere) {
 
 // Feuille ou sépale : surface avec nervure centrale, bords dentelés et courbure
 function geometrieFolio({ long, larg, dents = 0, courbure = 0.25, pli = 0.3, phase = 0, pointe = 0.8 }) {
-  const nu = 14
-  const nv = 28
+  const nu = 24
+  const nv = 40
   const pos = []
   const col = []
   const idx = []
@@ -138,7 +145,13 @@ function geometrieFolio({ long, larg, dents = 0, courbure = 0.25, pli = 0.3, pha
       const z = -pli * Math.abs(u) * w - courbure * long * t * t
       pos.push(x, y, z)
       const m = 1 - Math.abs(u)
-      c.copy(VERT_SOMBRE).lerp(VERT_CLAIR, 0.3 + 0.45 * m * (1 - 0.3 * t))
+      c.copy(VERT_SOMBRE).lerp(VERT_CLAIR, 0.22 + 0.4 * m * (1 - 0.3 * t))
+      // nervures latérales en chevron + nervure centrale claire
+      const f = (t * 8 - Math.abs(u) * 1.1) % 1
+      const nerv = Math.pow(Math.abs(Math.sin(f * Math.PI)), 14) * (1 - Math.abs(u)) * 0.5
+      c.lerp(VERT_CLAIR, nerv * 0.55 + (Math.abs(u) < 0.07 ? 0.5 : 0))
+      // jeune feuille : liseré rougeâtre sur le bord
+      c.lerp(ROUGE_SOMBRE, 0.28 * Math.pow(Math.abs(u), 3))
       col.push(c.r, c.g, c.b)
     }
   }
@@ -216,7 +229,7 @@ function creerFeuilleComposee(rng, matiere) {
   ]
   folioles.forEach((f) => {
     const m = new Mesh(
-      geometrieFolio({ long: f.long, larg: f.larg, dents: 0.1, courbure: 0.3, pli: 0.35, phase: rng() * 6, pointe: 0.78 }),
+      geometrieFolio({ long: f.long, larg: f.larg, dents: 0.16, courbure: 0.3, pli: 0.35, phase: rng() * 6, pointe: 0.78 }),
       matiere
     )
     m.position.set(0, f.y, 0)
@@ -233,9 +246,9 @@ export function creerRose(graine = 1) {
 
   const velours = new MeshPhysicalMaterial({
     vertexColors: true, side: DoubleSide, roughness: 0.72, metalness: 0,
-    sheen: 0.55, sheenColor: new Color('#9a1530'), sheenRoughness: 0.6,
-    bumpMap: textureNervures(rng), bumpScale: 1.4,
-    emissive: new Color('#2a0008'), emissiveIntensity: 0.2,
+    sheen: 1, sheenColor: new Color('#d63a55'), sheenRoughness: 0.45,
+    bumpMap: textureNervures(rng), bumpScale: 2.2,
+    emissive: new Color('#3a0010'), emissiveIntensity: 0.16,
   })
   const vert = new MeshStandardMaterial({
     vertexColors: true, side: DoubleSide, roughness: 0.5, metalness: 0,
@@ -268,10 +281,11 @@ export function creerRose(graine = 1) {
     rose.add(pivot)
   }
 
-  const recept = new Mesh(new SphereGeometry(0.27, 18, 12), vert)
-  recept.geometry.setAttribute('color', new Float32BufferAttribute(new Array(recept.geometry.attributes.position.count * 3).fill(0).map((_, q) => [0.2, 0.5, 0.22][q % 3]), 3))
-  recept.scale.set(1, 0.72, 1)
-  recept.position.y = -0.1
+  const vertMat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.78, metalness: 0 })
+  const recept = new Mesh(new SphereGeometry(0.27, 24, 16), vertMat)
+  recept.geometry.setAttribute('color', new Float32BufferAttribute(new Array(recept.geometry.attributes.position.count * 3).fill(0).map((_, q) => [0.1, 0.32, 0.13][q % 3]), 3))
+  recept.scale.set(1.2, 1.05, 1.2)
+  recept.position.y = 0.0
   rose.add(recept)
 
   // Tige courbe, plus fine en haut
