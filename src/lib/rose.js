@@ -24,7 +24,7 @@ function aleatoire(graine) {
 
 const ROUGE_SOMBRE = new Color('#16000a')
 const ROUGE = new Color('#6e0014')
-const ROUGE_VIF = new Color('#a80c26')
+const ROUGE_VIF = new Color('#b80a22')
 const ROUGE_BORD = new Color('#c8213b')
 const VERT_SOMBRE = new Color('#1d5a2c')
 const VERT_CLAIR = new Color('#4c9a45')
@@ -53,18 +53,18 @@ function textureNervures(rng) {
 
 // Un pétale = un morceau de surface enroulé autour de l'axe de la fleur, avec un bord retourné
 function creerPetale(t, i, rng, matiere) {
-  const nu = 18
-  const nv = 14
+  const nu = 26
+  const nv = 20
   const j1 = () => rng() - 0.5
   const theta = i * ANGLE_OR + 0.18 * j1()
-  const rBase = lerp(0.022, 0.11, t)
+  const rBase = lerp(0.022, 0.13, t)
   const rMax = lerp(0.17, 0.6, Math.pow(t, 1.05)) * (1 + 0.07 * j1())
   const yBase = lerp(0.04, -0.03, t)
   const yHaut = lerp(0.9, 0.8, t) * (1 + 0.06 * j1())
-  const demi = lerp(1.18, 0.72, t) * (1 + 0.09 * j1())
+  const demi = lerp(1.35, 0.95, t) * (1 + 0.06 * j1())
   const ferme = 1 - lisse(0.1, 0.5, t)
-  const roulis = lisse(0.22, 0.85, t) * (0.2 + 0.08 * rng())
-  const ondes = 0.02 + 0.03 * t
+  const roulis = lisse(0.22, 0.85, t) * (0.14 + 0.05 * rng())
+  const ondes = 0.006 + 0.012 * t
   const phase = rng() * 6.28
   const teinte = 0.9 + 0.2 * rng()
 
@@ -78,12 +78,12 @@ function creerPetale(t, i, rng, matiere) {
     const bulbe = Math.sin(v * Math.PI * 0.85)
     const evase = Math.pow(v, 1.5)
     const s = lerp(evase, bulbe, ferme)
-    const largeur = 0.36 + 0.64 * Math.sin(Math.min(1, v * 1.05 + 0.08) * Math.PI * 0.5)
+    const largeur = (0.36 + 0.64 * Math.sin(Math.min(1, v * 1.05 + 0.08) * Math.PI * 0.5)) * (1 - 0.22 * lisse(0.8, 1, v))
     const rouleau = lisse(0.76, 1, v)
     for (let k = 0; k <= nu; k++) {
       const u = (k / nu) * 2 - 1
       const a = theta + u * demi * largeur
-      let r = rBase + (rMax - rBase) * s
+      let r = rBase + (rMax - rBase) * s + 0.0035 * i * v
       let y = lerp(yBase, yHaut, Math.sin(v * Math.PI * 0.5))
       y -= 0.17 * u * u * v * v
       y -= 0.1 * t * t * Math.pow(v, 3.5)
@@ -95,14 +95,14 @@ function creerPetale(t, i, rng, matiere) {
       uv.push((u + 1) / 2, v)
 
       // occlusion ambiante peinte : la base et le coeur sont dans l'ombre, le bord accroche la lumière
-      let k2 = lerp(0.04, 0.95, Math.pow(v, 1.25)) * lerp(0.32, 1, Math.pow(t, 0.7))
+      let k2 = lerp(0.0, 1.0, Math.pow(v, 2.1)) * lerp(0.4, 1, Math.pow(t, 0.6))
       k2 *= teinte
       k2 *= 0.95 + 0.07 * Math.sin(u * 7 + v * 5 + phase)
       k2 = borne(k2)
       if (k2 < 0.5) c.copy(ROUGE_SOMBRE).lerp(ROUGE, k2 * 2)
       else c.copy(ROUGE).lerp(ROUGE_VIF, (k2 - 0.5) * 2)
       // bord du pétale : plus fin donc plus clair et plus translucide
-      c.lerp(ROUGE_BORD, 0.55 * lisse(0.84, 1, v) * (0.5 + 0.5 * t))
+      c.lerp(ROUGE_BORD, 0.4 * lisse(0.88, 1, v) * (0.5 + 0.5 * t))
       // veines sombres rayonnantes
       c.multiplyScalar(1 - 0.09 * Math.pow(Math.abs(Math.sin(u * 9 + phase)), 6) * (1 - v * 0.4))
       col.push(c.r, c.g, c.b)
@@ -246,7 +246,7 @@ export function creerRose(graine = 1) {
 
   const velours = new MeshPhysicalMaterial({
     vertexColors: true, side: DoubleSide, roughness: 0.72, metalness: 0,
-    sheen: 1, sheenColor: new Color('#d63a55'), sheenRoughness: 0.45,
+    sheen: 0.8, sheenColor: new Color('#c01535'), sheenRoughness: 0.5,
     bumpMap: textureNervures(rng), bumpScale: 2.2,
     emissive: new Color('#3a0010'), emissiveIntensity: 0.16,
   })
@@ -264,7 +264,7 @@ export function creerRose(graine = 1) {
   rose.add(coeur)
 
   // Pétales en spirale
-  const n = 72
+  const n = 46
   for (let i = 0; i < n; i++) rose.add(creerPetale(i / (n - 1), i, rng, velours))
 
   // Sépales sous la fleur
